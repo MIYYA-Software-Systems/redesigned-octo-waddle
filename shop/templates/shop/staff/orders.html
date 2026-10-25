@@ -1,0 +1,28 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+  <h1>Orders</h1>
+  <p><a href="{% url 'staff_catalog' %}">Manufacturer records</a></p>
+  <form method="post" action="{% url 'staff_logout' %}">
+    {% csrf_token %}
+    <button type="submit">Sign out</button>
+  </form>
+  <table>
+    <thead>
+      <tr><th>Order</th><th>Status</th><th>Total</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+        <tr>
+          <td><a href="{% url 'staff_order' order.id %}">{{ order.public_number }}</a></td>
+          <td>{{ order.get_status_display }}</td>
+          <td>{{ order.total_cents|money }}</td>
+          <td>{{ order.email }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No orders yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

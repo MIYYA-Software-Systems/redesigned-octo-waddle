@@ -1,0 +1,68 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}Search{% endblock %}
+{% block content %}
+  {% if not asked %}
+    <h1>Search</h1>
+    <p>Enter a part number.</p>
+  {% elif not_on_file %}
+    <h1>Not on file</h1>
+    <p>We do not have a manufacturer record we are allowed to show for this search.</p>
+    {% if contact_email %}
+      <p>Contact the shop: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+    {% else %}
+      <p>No contact email is configured on this server yet.</p>
+    {% endif %}
+  {% endif %}
+
+  {% for hit in stored %}
+    <article class="card">
+      <h1>This is {{ hit.brand_name }} {{ hit.raw_number }}{% if hit.source_type == "shelf_sample" %}, shown from a shelf sample{% endif %}{% if hit.reviewed_at %}, reviewed {{ hit.reviewed_at|date:"F j, Y" }}{% endif %}.</h1>
+      {% if hit.filter_type %}<p>Filter type: {{ hit.filter_type }}</p>{% endif %}
+      {% if hit.specs_origin == "shelf_sample" %}
+        <p>Specs: read from our shelf sample.</p>
+      {% endif %}
+      {% if hit.spec_note %}<p>{{ hit.spec_note }}</p>{% endif %}
+
+      {% if hit.product and hit.price_cents is not None %}
+        <h2>We sell this number.</h2>
+        <p>Price: {{ hit.price_cents|money }}</p>
+        <p>Available: {{ hit.available }}</p>
+        {% if hit.our_notes %}
+          <h3>Our notes for the box we ship</h3>
+          <ul>
+            {% for label, value in hit.our_notes %}
+              <li>{{ label }}: {{ value }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if hit.available > 0 %}
+          <form action="{% url 'cart_add' %}" method="post" data-single-submit>
+            {% csrf_token %}
+            <input type="hidden" name="product_id" value="{{ hit.product.id }}">
+            <label>Quantity <input type="number" name="qty" value="1" min="1" max="99"></label>
+            <button type="submit">Add to cart</button>
+          </form>
+        {% else %}
+          <p>It is out of stock right now.</p>
+        {% endif %}
+      {% else %}
+        <h2>We do not stock this number.</h2>
+      {% endif %}
+
+      <h2>No verified equivalent.</h2>
+      <p>We do not have verified fitment for this number.</p>
+    </article>
+  {% endfor %}
+
+  {% for hit in live %}
+    <article class="card">
+      <h1>{{ hit.brand_name }} {{ hit.raw_number }}</h1>
+      {% if hit.filter_type %}<p>Filter type: {{ hit.filter_type }}</p>{% endif %}
+      <p>{{ hit.source_line }}</p>
+      <h2>We do not stock this number.</h2>
+      <h2>No verified equivalent.</h2>
+      <p>We do not have verified fitment for this number.</p>
+    </article>
+  {% endfor %}
+{% endblock %}

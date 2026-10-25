@@ -1,0 +1,7 @@
+{% extends "shop/base.html" %}
+{% block title %}Staff only{% endblock %}
+{% block content %}
+  <h1>Staff only</h1>
+  <p>This page is for staff. A customer session cannot open it.</p>
+  <p><a href="{% url 'staff_login' %}">Staff sign-in</a></p>
+{% endblock %}

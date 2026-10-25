@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quality Diesel Parts{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'shop/site.css' %}">
+</head>
+<body>
+  <header>
+    <p class="site-title"><a href="{% url 'home' %}">Quality Diesel Parts</a></p>
+    <form action="{% url 'search' %}" method="get">
+      <label>Part number
+        <input type="text" name="q" maxlength="80" value="{{ query|default:'' }}">
+      </label>
+      <label>Brand, if you know it
+        <input type="text" name="brand" maxlength="80" value="{{ brand_text|default:'' }}">
+      </label>
+      <button type="submit">Search</button>
+    </form>
+    <nav>
+      <a href="{% url 'cart' %}">Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>United States, US dollars. Sample filters on this site are invented. This shop does not copy a manufacturer catalog.</p>
+  </footer>
+  <script src="{% static 'shop/forms.js' %}"></script>
+</body>
+</html>

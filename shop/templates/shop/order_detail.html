@@ -1,0 +1,28 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}Order {{ order.public_number }}{% endblock %}
+{% block content %}
+  <h1>Order {{ order.public_number }}</h1>
+  {% if notice %}<p class="error">{{ notice }}</p>{% endif %}
+  <p>Status: {{ order.get_status_display }}</p>
+  <ul>
+    {% for line in order.lines.all %}
+      <li>{{ line.name_snapshot }} × {{ line.qty }} — {{ line.line_total_cents|money }}</li>
+    {% endfor %}
+  </ul>
+  <p>Parts {{ order.subtotal_cents|money }}</p>
+  <p>Shipping {{ order.shipping_cents|money }}</p>
+  <p>Tax {{ order.tax_cents|money }}</p>
+  <p>Total {{ order.total_cents|money }}</p>
+  <p>Ship to {{ order.ship_name }}, {{ order.ship_line1 }}{% if order.ship_line2 %}, {{ order.ship_line2 }}{% endif %}, {{ order.ship_city }}, {{ order.ship_region }} {{ order.ship_postal_code }}, {{ order.ship_country }}</p>
+  {% for shipment in order.shipments.all %}
+    <p>Tracking: {{ shipment.carrier }} {{ shipment.tracking_number }}</p>
+  {% endfor %}
+  {% if order.status == "pending_payment" %}
+    <form method="post" action="{% url 'order_cancel' order.public_number request.resolver_match.kwargs.token %}">
+      {% csrf_token %}
+      <button type="submit">Cancel this order</button>
+    </form>
+    <p class="note">Cancelling releases the hold. Leaving it unpaid also releases the hold after 30 minutes.</p>
+  {% endif %}
+{% endblock %}

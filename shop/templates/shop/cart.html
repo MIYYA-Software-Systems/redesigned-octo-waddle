@@ -1,0 +1,36 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+  <h1>Cart</h1>
+  <p class="note">Adding a filter here does not hold it. Stock is held when you start checkout, for 30 minutes.</p>
+  {% if not rows %}
+    <p>Your cart is empty.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr><th>Part</th><th>Qty</th><th>Price</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.product.name }}</td>
+            <td>
+              <form action="{% url 'cart_update' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="line_id" value="{{ row.line.id }}">
+                <input type="number" name="qty" value="{{ row.qty }}" min="0" max="99">
+                <button type="submit">Update</button>
+              </form>
+            </td>
+            <td>{% if row.for_sale %}{{ row.line_cents|money }}{% else %}Not for sale{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>Parts: {{ goods_cents|money }}</p>
+    {% if quote_ready %}
+      <p><a class="button" href="{% url 'checkout' %}">Checkout</a></p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

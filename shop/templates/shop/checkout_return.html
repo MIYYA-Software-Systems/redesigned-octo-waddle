@@ -1,0 +1,22 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+  {% if order.status == "pending_payment" %}
+    <h1>Confirming payment</h1>
+    <p>This page does not mark the order paid. Payment is recorded only when a signed notice from Stripe arrives.</p>
+    {% if cancelled %}
+      <p>If you left the card page, you have not paid.</p>
+    {% endif %}
+    <p>Status: {{ order.get_status_display }}</p>
+  {% elif order.status == "paid" or order.status == "picking" or order.status == "shipped" %}
+    <h1>{{ order.get_status_display }}</h1>
+  {% elif order.status == "paid_needs_review" %}
+    <h1>We received a payment notice that needs review</h1>
+    <p>This order is not being shipped yet.</p>
+  {% else %}
+    <h1>{{ order.get_status_display }}</h1>
+  {% endif %}
+  <p>Order {{ order.public_number }}. Total {{ order.total_cents|money }}.</p>
+  <p><a href="{% url 'order_detail' order.public_number request.resolver_match.kwargs.token %}">View the order</a></p>
+{% endblock %}
