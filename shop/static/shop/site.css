@@ -1,0 +1,102 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  background: #f4f1ea;
+  color: #1c1c1c;
+  line-height: 1.5;
+}
+
+a {
+  color: #6d2e10;
+}
+
+header, main, footer {
+  padding: 1rem 1.25rem;
+}
+
+header {
+  background: #1f2a24;
+  color: #f4f1ea;
+}
+
+header a {
+  color: #f4f1ea;
+}
+
+.site-title {
+  font-size: 1.4rem;
+  margin: 0 0 0.75rem;
+}
+
+header form,
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+header input,
+main input,
+main select {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+}
+
+button,
+.button {
+  font: inherit;
+  background: #6d2e10;
+  color: #fff;
+  border: 0;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+main {
+  max-width: 42rem;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #ddd4c6;
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+
+.note,
+footer {
+  color: #3d3d3d;
+  font-size: 0.95rem;
+}
+
+.error {
+  background: #fff4f0;
+  border: 1px solid #6d2e10;
+  padding: 0.75rem;
+}
+
+label {
+  display: block;
+  margin: 0.6rem 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid #ddd4c6;
+  vertical-align: top;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}

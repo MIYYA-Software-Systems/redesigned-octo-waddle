@@ -1,0 +1,29 @@
+{% extends "shop/base.html" %}
+{% block title %}Manufacturer records{% endblock %}
+{% block content %}
+  <h1>Manufacturer records</h1>
+  <p>Customers see published records only. Drafts stay on this page.</p>
+  <table>
+    <thead>
+      <tr><th>Brand</th><th>Number</th><th>Status</th><th>Rights type</th></tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td>{{ record.part_number.brand.name }}</td>
+          <td>{{ record.part_number.raw_number }}</td>
+          <td>
+            {{ record.get_status_display }}
+            {% if record.status != "published" %}
+              Customers cannot see this.
+            {% endif %}
+          </td>
+          <td>{% if record.data_rights %}{{ record.data_rights.get_source_type_display }}{% else %}None{% endif %}</td>
+        </tr>
+        {% if record.spec_note %}
+          <tr><td colspan="4">{{ record.spec_note }}</td></tr>
+        {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

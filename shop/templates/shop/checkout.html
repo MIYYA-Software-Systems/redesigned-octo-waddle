@@ -1,0 +1,36 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+  <h1>Checkout</h1>
+  <p class="note">You pay the price stored in the shop database. The card page, when it is configured, is Stripe's page. This page does not ask for a card number.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if rows %}
+    <ul>
+      {% for row in rows %}
+        <li>{{ row.product.name }} × {{ row.qty }} — {% if row.for_sale %}{{ row.line_cents|money }}{% else %}not for sale{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if quote.ready %}
+      <p>Parts {{ quote.goods_cents|money }}</p>
+      <p>Shipping {{ quote.shipping_cents|money }}</p>
+      <p>Tax {{ quote.tax_cents|money }}</p>
+      <p>Total {{ quote.total_cents|money }}</p>
+    {% endif %}
+  {% endif %}
+  {% if blocked %}
+    <p>Your cart is empty.</p>
+  {% else %}
+    <form method="post" data-single-submit>
+      {% csrf_token %}
+      {{ form.idempotency_key }}
+      {% for field in form %}
+        {% if field.name != "idempotency_key" %}
+          <label>{{ field.label }} {{ field }} {{ field.errors }}</label>
+        {% endif %}
+      {% endfor %}
+      <p>Country: United States</p>
+      <button type="submit">Place order</button>
+    </form>
+  {% endif %}
+{% endblock %}

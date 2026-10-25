@@ -1,0 +1,38 @@
+{% extends "shop/base.html" %}
+{% load shop_tags %}
+{% block title %}{{ order.public_number }}{% endblock %}
+{% block content %}
+  <h1>{{ order.public_number }}</h1>
+  <p>Status: {{ order.get_status_display }}</p>
+  <p>Total {{ order.total_cents|money }}</p>
+  <p>{{ order.email }}</p>
+  <p>{{ order.ship_name }}, {{ order.ship_line1 }}, {{ order.ship_city }}, {{ order.ship_region }} {{ order.ship_postal_code }}</p>
+  {% if order.status == "paid_needs_review" %}
+    <p class="error">This payment needs a person to look at it. Do not ship it.</p>
+  {% endif %}
+  <ul>
+    {% for line in order.lines.all %}
+      <li>{{ line.name_snapshot }} × {{ line.qty }} — {{ line.line_total_cents|money }}</li>
+    {% endfor %}
+  </ul>
+  {% for shipment in order.shipments.all %}
+    <p>Shipped with {{ shipment.carrier }}. Tracking {{ shipment.tracking_number }}.</p>
+  {% endfor %}
+  {% if order.status == "paid" %}
+    <form method="post" action="{% url 'staff_pick' order.id %}">
+      {% csrf_token %}
+      <button type="submit">Start picking</button>
+    </form>
+  {% endif %}
+  {% if order.status == "paid" or order.status == "picking" %}
+    <h2>Tracking number</h2>
+    <form method="post" action="{% url 'staff_ship' order.id %}" data-single-submit>
+      {% csrf_token %}
+      <label>Carrier {{ form.carrier }}</label>
+      <label>Service {{ form.service }}</label>
+      <label>Tracking number {{ form.tracking_number }}</label>
+      <button type="submit">Save tracking</button>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'staff_orders' %}">All orders</a></p>
+{% endblock %}
