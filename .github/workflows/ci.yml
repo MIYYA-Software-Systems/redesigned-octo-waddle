@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Run Node.js checks when package.json is present
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install and verify a Node.js project
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run lint --if-present
+          npm test --if-present
+          npm run build --if-present
+
+      - name: Set up Python when requirements.txt is present
+        if: hashFiles('requirements.txt') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install and verify a Python project
+        if: hashFiles('requirements.txt') != ''
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ -f manage.py ]; then
+            python manage.py test
+          elif [ -d tests ] || [ -f pytest.ini ] || [ -f pyproject.toml ]; then
+            pip install pytest
+            python -m pytest -q
+          else
+            echo "Python dependencies installed. Add a test command for this repository."
+          fi
+
+      - name: Report repositories with no detected project files
+        if: hashFiles('package.json') == '' && hashFiles('requirements.txt') == ''
+        run: echo "No package.json or requirements.txt found. Add the checks this repository needs."
